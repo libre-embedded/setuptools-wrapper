@@ -3,12 +3,13 @@ A simpler setuptools-based package definition.
 """
 
 # built-in
+from collections.abc import Iterator
 from contextlib import contextmanager
 import os
 import shutil
 from sys import platform, version_info
 import tempfile
-from typing import Any, Iterator, cast
+from typing import Any, cast
 
 # third-party
 import setuptools
@@ -87,7 +88,7 @@ def get_requirements(reqs_filename: str) -> set[str]:
 
     try:
         with open(reqs_filename, "r", encoding="utf-8") as reqs_file:
-            return set(x.strip() for x in reqs_file)
+            return {x.strip() for x in reqs_file}
     except FileNotFoundError:
         return set()
 
@@ -127,7 +128,7 @@ class PythonVersionCompare:
         self.micro = micro
 
     @staticmethod
-    def from_str(data: str) -> "PythonVersionCompare":
+    def from_str(data: str) -> PythonVersionCompare:
         """Create a version comparison instance from a string."""
 
         parts = data.strip().split(".")
@@ -198,9 +199,7 @@ def process_requirements(requirements: set[str]) -> set[str]:
 
     for requirement in requirements:
         parts = [x.strip() for x in requirement.split(";")]
-        if len(parts) == 1:
-            new_reqs.add(parts[0])
-        elif eval(  # pylint: disable=eval-used
+        if len(parts) == 1 or eval(  # pylint: disable=eval-used
             parts[1],
             {},
             {

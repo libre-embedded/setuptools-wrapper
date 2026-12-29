@@ -1,7 +1,7 @@
 # =====================================
 # generator=datazen
 # version=3.2.4
-# hash=46e33b13a25a530ae54714c2f0e7b221
+# hash=004438618f3df44213e802d3e368d729
 # =====================================
 
 """
@@ -13,7 +13,7 @@ from setuptools_wrapper import DESCRIPTION, PKG_NAME, VERSION
 
 try:
     from setuptools_wrapper.setup import setup
-except (ImportError, ModuleNotFoundError):
+except ImportError, ModuleNotFoundError:
     from setuptools_wrapper_bootstrap.setup import setup  # type: ignore
 
 author_info = {
@@ -27,8 +27,8 @@ pkg_info = {
     "version": VERSION,
     "description": DESCRIPTION,
     "versions": [
-        "3.13",
         "3.14",
+        "3.15",
     ],
 }
 setup(
