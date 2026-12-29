@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools", "wheel", "trove-classifiers"]
+requires = ["setuptools", "wheel", "trove-classifiers", "packaging"]
 
 [project]
 name = "setuptools-wrapper"

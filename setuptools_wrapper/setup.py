@@ -6,13 +6,18 @@ A simpler setuptools-based package definition.
 from collections.abc import Iterator
 from contextlib import contextmanager
 import os
+import re
 import shutil
-from sys import platform, version_info
+from sys import version_info
 import tempfile
 from typing import Any, cast
 
 # third-party
 import setuptools
+
+# isort: split
+# A copied bootstrap may rely on setuptools exposing its bundled packaging.
+from packaging.requirements import InvalidRequirement, Requirement
 
 SELF = "setuptools-wrapper"
 
@@ -192,22 +197,49 @@ class PythonVersionCompare:
         return self.cmp(other) >= 0
 
 
+def _conditional_requirement(declaration: str) -> Requirement:
+    """Parse a requirement, allowing legacy semicolon-separated conditions."""
+
+    try:
+        return Requirement(declaration)
+    except InvalidRequirement:
+        # Only split after parsing fails: URLs and quoted strings can contain
+        # semicolons. Older declarations also used bare Python versions.
+        name, *conditions = declaration.split(";")
+        if len(conditions) < 2:
+            raise
+
+    markers = [
+        re.sub(
+            r"^(python_version\s*[<>=!]+\s*)(\d+(?:\.\d+)*)$",
+            r"\1'\2'",
+            condition.strip(),
+        )
+        for condition in conditions
+    ]
+    return Requirement(name + "; " + " and ".join(f"({m})" for m in markers))
+
+
 def process_requirements(requirements: set[str]) -> set[str]:
-    """Process conditional statements in requirement declarations."""
+    """Return the requirements active in this environment, without markers."""
 
     new_reqs: set[str] = set()
 
     for requirement in requirements:
-        parts = [x.strip() for x in requirement.split(";")]
-        if len(parts) == 1 or eval(  # pylint: disable=eval-used
-            parts[1],
-            {},
-            {
-                "sys_platform": platform,
-                "python_version": PythonVersionCompare(),
-            },
-        ):
-            new_reqs.add(parts[0])
+        if ";" in requirement:
+            parsed = _conditional_requirement(requirement)
+            if parsed.marker is not None:
+                if not parsed.marker.evaluate():
+                    continue
+
+                # Keep the original specifier order. A direct URL can itself
+                # contain semicolons before the marker separator.
+                start = 0
+                if parsed.url:
+                    start = requirement.index(parsed.url) + len(parsed.url)
+                requirement = requirement[: requirement.index(";", start)]
+
+        new_reqs.add(requirement.strip())
 
     return new_reqs
 

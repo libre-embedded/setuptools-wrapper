@@ -4,10 +4,12 @@ Test the 'setup' module.
 
 # built-in
 import os
-from sys import platform
+from sys import implementation, platform
 import tempfile
 
 # third-party
+from packaging.requirements import InvalidRequirement
+import pytest
 import setuptools
 
 # module under test
@@ -41,6 +43,47 @@ def test_process_requirements():
     assert process_requirements(
         {"test", f"test2; sys_platform == '{platform}'; python_version > 1"}
     ) == {"test", "test2"}
+
+
+def test_environment_markers():
+    """Evaluate compound markers against the current interpreter."""
+
+    requirements = {
+        (
+            f"keep[extra]>=1,<3; os_name == '{os.name}' "
+            "and python_version ~= '3.0'"
+        ),
+        (
+            f"skip; implementation_name != '{implementation.name}' "
+            "or python_version < '3'"
+        ),
+    }
+    assert process_requirements(requirements) == {"keep[extra]>=1,<3"}
+
+
+def test_marker_semicolons():
+    """Semicolons in a URL or quoted marker are part of the value."""
+
+    url = "demo @ https://example.org/file;param=1"
+    assert process_requirements({url}) == {url}
+    assert process_requirements(
+        {f"{url} ; sys_platform != 'other;platform'"}
+    ) == {url}
+
+
+def test_multiple_conditions():
+    """A false later condition must also exclude the requirement."""
+
+    assert not process_requirements(
+        {f"skip; sys_platform == '{platform}'; python_version < 1"}
+    )
+
+
+def test_invalid_marker():
+    """An unknown marker is an invalid requirement."""
+
+    with pytest.raises(InvalidRequirement):
+        process_requirements({"demo; unknown_marker == 'value'"})
 
 
 def test_setup_fn():
