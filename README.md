@@ -2,11 +2,11 @@
     =====================================
     generator=datazen
     version=3.2.4
-    hash=93f6b037359834b0d1fcf7d3bfb1bc5e
+    hash=1fe31ddf3bcea8ccb25c08830768ecc4
     =====================================
 -->
 
-# setuptools-wrapper ([0.3.0](https://pypi.org/project/setuptools-wrapper/))
+# setuptools-wrapper ([0.3.1](https://pypi.org/project/setuptools-wrapper/))
 
 [![python](https://img.shields.io/pypi/pyversions/setuptools-wrapper.svg)](https://pypi.org/project/setuptools-wrapper/)
 ![Build Status](https://github.com/libre-embedded/setuptools-wrapper/workflows/Python%20Package/badge.svg)
@@ -24,8 +24,8 @@ Consider [sponsoring development](https://github.com/sponsors/libre-embedded).
 
 This package is tested with the following Python minor versions:
 
-* [`python3.13`](https://docs.python.org/3.13/)
 * [`python3.14`](https://docs.python.org/3.14/)
+* [`python3.15`](https://docs.python.org/3.15/)
 
 ## Platform Support
 
